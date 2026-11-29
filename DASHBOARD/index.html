@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mission-Control Dashboard</title>
+    <style>
+      :root {
+        --bg: #070b14;
+        --bg-2: #0d1528;
+        --panel: rgba(17, 25, 40, 0.85);
+        --panel-strong: rgba(15, 20, 30, 0.96);
+        --line: rgba(148, 163, 184, 0.2);
+        --line-strong: rgba(56, 189, 248, 0.45);
+        --text: #edf6ff;
+        --muted: #93a7bc;
+        --cyan: #38bdf8;
+        --green: #22c55e;
+        --amber: #fbbf24;
+        --orange: #f97316;
+        --red: #ef4444;
+        --purple: #8b5cf6;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        height: 100%;
+        font-family: Inter, Arial, sans-serif;
+        background: radial-gradient(circle at top, #0e1728 0%, #070b14 55%);
+        color: var(--text);
+      }
+
+      body {
+        overflow: hidden;
+      }
+
+      .app {
+        display: grid;
+        grid-template-rows: 62px 1fr;
+        height: 100vh;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(10, 15, 23, 0.95);
+        border-bottom: 1px solid var(--line);
+        padding: 0 20px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .brand-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, var(--cyan), #2563eb);
+        box-shadow: 0 0 18px rgba(56, 189, 248, 0.6);
+        position: relative;
+      }
+
+      .brand-mark::before,
+      .brand-mark::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 8px;
+      }
+
+      .brand-mark::before {
+        border: 2px solid rgba(255,255,255,0.7);
+        inset: 6px;
+      }
+
+      .brand-mark::after {
+        inset: 12px;
+        background: rgba(255,255,255,0.8);
+        clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+      }
+
+      .brand-text {
+        font-size: 1.1rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .badge {
+        font-size: 0.64rem;
+        color: var(--cyan);
+        background: rgba(56,189,248,0.08);
+        border: 1px solid rgba(56,189,248,0.3);
+        border-radius: 999px;
+        padding: 4px 8px;
+        font-weight: 700;
+      }
+
+      .topbar-right {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .telemetry-pill {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(255,255,255,0.02);
+        border: 1px solid var(--line);
+        padding: 6px 10px;
+        border-radius: 999px;
+      }
+
+      .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+        background: var(--green);
+        box-shadow: 0 0 12px rgba(34, 197, 94, 0.8);
+      }
+
+      .dot.red { background: var(--red); box-shadow: 0 0 12px rgba(239,68,68,0.8); }
+
+      .telemetry-pill small {
+        color: var(--muted);
+        font-size: 0.67rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .telemetry-pill strong {
+        font-size: 0.82rem;
+        font-weight: 700;
+      }
+
+      .button {
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(255,255,255,0.02);
+        color: var(--text);
+        padding: 8px 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s ease;
+      }
+
+      .button:hover {
+        border-color: var(--line-strong);
+        transform: translateY(-1px);
+      }
+
+      .button.primary {
+        background: linear-gradient(135deg, var(--cyan), #2563eb);
+        color: white;
+        border: none;
+      }
+
+      .button.warn {
+        background: rgba(249,115,22,0.12);
+        border-color: rgba(249,115,22,0.34);
+        color: #fdba74;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: 330px 1fr 350px;
+        gap: 16px;
+        padding: 18px;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.22);
+        overflow: hidden;
+      }
+
+      .panel-header {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: rgba(255,255,255,0.02);
+      }
+
+      .panel-header h3 {
+        font-size: 0.8rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .left-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .map-box {
+        height: 320px;
+        position: relative;
+        background:
+          linear-gradient(rgba(148,163,184,0.08) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(148,163,184,0.08) 1px, transparent 1px),
+          radial-gradient(circle at 50% 30%, rgba(56,189,248,0.18), rgba(7,11,20,0.1) 45%, rgba(7,11,20,0.6) 100%);
+        background-size: 24px 24px, 24px 24px, 100% 100%;
+      }
+
+      .map-box .drone {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        background: var(--cyan);
+        border-radius: 50%;
+        border: 2px solid rgba(255,255,255,0.9);
+        box-shadow: 0 0 18px rgba(56,189,248,0.8);
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+      }
+
+      .map-box .survivor {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--red);
+        box-shadow: 0 0 10px rgba(239,68,68,0.9);
+      }
+
+      .map-box .hazard {
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        background: rgba(249,115,22,0.85);
+        border: 2px solid rgba(255,255,255,0.6);
+        box-shadow: 0 0 20px rgba(249,115,22,0.8);
+      }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        padding: 12px;
+      }
+
+      .stat-card {
+        background: rgba(255,255,255,0.02);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px;
+      }
+
+      .stat-card small {
+        display: block;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 0.62rem;
+      }
+
+      .stat-card strong {
+        display: block;
+        margin-top: 6px;
+        font-size: 1.5rem;
+      }
+
+      .center-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .video-panel {
+        background: var(--panel-strong);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        overflow: hidden;
+      }
+
+      .video-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .video-labels {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .chip {
+        background: rgba(56, 189, 248, 0.1);
+        color: var(--cyan);
+        border: 1px solid rgba(56,189,248,0.2);
+        border-radius: 999px;
+        padding: 4px 8px;
+        font-size: 0.68rem;
+      }
+
+      .video-feed {
+        position: relative;
+        height: 480px;
+        background:
+          linear-gradient(180deg, rgba(8,15,25,0.7), rgba(8,15,25,0.12)),
+          linear-gradient(120deg, #0d1b29, #14263d 30%, #101a2d);
+        overflow: hidden;
+      }
+
+      .video-feed::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+                  linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+        background-size: 28px 28px;
+      }
+
+      .feed-object {
+        position: absolute;
+        border: 2px solid rgba(255,255,255,0.9);
+        background: rgba(34,197,94,0.14);
+        border-radius: 6px;
+      }
+
+      .feed-object.hazard {
+        border-color: rgba(249,115,22,0.9);
+        background: rgba(249,115,22,0.12);
+      }
+
+      .feed-object .tag {
+        position: absolute;
+        top: -28px;
+        left: 0;
+        background: rgba(7,11,20,0.8);
+        border: 1px solid rgba(255,255,255,0.18);
+        color: var(--text);
+        font-size: 11px;
+        padding: 3px 6px;
+        border-radius: 4px;
+        white-space: nowrap;
+      }
+
+      .hud-overlay {
+        position: absolute;
+        top: 16px;
+        left: 18px;
+        right: 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        z-index: 3;
+      }
+
+      .hud-box {
+        background: rgba(6, 11, 18, 0.6);
+        border: 1px solid rgba(148,163,184,0.2);
+        border-radius: 8px;
+        padding: 8px 10px;
+        font-size: 0.72rem;
+        color: var(--muted);
+      }
+
+      .hud-box strong { color: var(--text); }
+
+      .metrics-row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .metric {
+        background: rgba(255,255,255,0.02);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 12px 14px;
+      }
+
+      .metric small {
+        display: block;
+        color: var(--muted);
+        font-size: 0.65rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+      }
+
+      .metric strong {
+        display: block;
+        margin-top: 6px;
+        font-size: 1.4rem;
+      }
+
+      .right-panel {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .survivor-list {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .survivor-card {
+        background: rgba(255,255,255,0.025);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 10px 12px;
+      }
+
+      .survivor-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+
+      .pill {
+        border-radius: 999px;
+        padding: 4px 8px;
+        font-size: 0.66rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      .status-1 { background: rgba(34,197,94,0.12); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+      .status-2 { background: rgba(251,191,36,0.12); color: var(--amber); border: 1px solid rgba(251,191,36,0.3); }
+      .status-3 { background: rgba(249,115,22,0.12); color: var(--orange); border: 1px solid rgba(249,115,22,0.3); }
+      .status-4 { background: rgba(239,68,68,0.12); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+
+      .survivor-card p {
+        margin: 4px 0;
+        color: var(--muted);
+        font-size: 0.75rem;
+      }
+
+      .survivor-card select {
+        width: 100%;
+        margin-top: 8px;
+        background: rgba(15,23,42,0.9);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 10px;
+      }
+
+      .box-actions {
+        display: flex;
+        gap: 8px;
+        padding: 0 12px 12px;
+      }
+
+      .box-actions .button {
+        flex: 1;
+      }
+
+      @media (max-width: 1100px) {
+        .workspace {
+          grid-template-columns: 1fr;
+          overflow: auto;
+          height: max-content;
+        }
+
+        body {
+          overflow: auto;
+          height: auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark"></div>
+          <div class="brand-text">Mission-Control</div>
+          <span class="badge">SAR / LIVE</span>
+        </div>
+
+        <div class="topbar-right">
+          <div class="telemetry-pill">
+            <span class="dot"></span>
+            <small>Link</small>
+            <strong id="linkStatus">ONLINE</strong>
+          </div>
+          <div class="telemetry-pill">
+            <small>Alt</small>
+            <strong id="altValue">25.0 m</strong>
+          </div>
+          <div class="telemetry-pill">
+            <small>Speed</small>
+            <strong id="speedValue">14.4 m/s</strong>
+          </div>
+          <button class="button primary" id="armBtn">Arm Drone</button>
+          <button class="button warn" id="rtlBtn">RTL</button>
+        </div>
+      </header>
+
+      <div class="workspace">
+        <aside class="left-panel">
+          <section class="panel">
+            <div class="panel-header">
+              <h3>Mission Map</h3>
+              <span class="chip">GEO</span>
+            </div>
+            <div class="map-box" id="mapBox">
+              <div class="drone" id="droneDot"></div>
+              <div class="survivor" style="left: 36%; top: 26%;"></div>
+              <div class="survivor" style="left: 58%; top: 46%;"></div>
+              <div class="hazard" style="left: 68%; top: 61%;"></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <h3>Mission Stats</h3>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-card">
+                <small>Active</small>
+                <strong id="activeCount">03</strong>
+              </div>
+              <div class="stat-card">
+                <small>Unique</small>
+                <strong id="uniqueCount">05</strong>
+              </div>
+              <div class="stat-card">
+                <small>Hazards</small>
+                <strong id="hazardCount">02</strong>
+              </div>
+              <div class="stat-card">
+                <small>FPS</small>
+                <strong id="fpsValue">18.4</strong>
+              </div>
+            </div>
+          </section>
+        </aside>
+
+        <main class="center-panel">
+          <section class="video-panel">
+            <div class="video-toolbar">
+              <div class="video-labels">
+                <span class="chip">Front Camera</span>
+                <span class="chip">RTSP</span>
+                <span class="chip">Tracking ON</span>
+              </div>
+              <div class="chip" id="camStatus">CONNECTED</div>
+            </div>
+
+            <div class="video-feed" id="feed">
+              <div class="hud-overlay">
+                <div class="hud-box"><strong>Survivors:</strong> <span id="hudSurvivors">3</span></div>
+                <div class="hud-box"><strong>Priority:</strong> <span id="hudPriority">P4</span></div>
+                <div class="hud-box"><strong>Device:</strong> CPU</div>
+              </div>
+
+              <div class="feed-object" style="left: 22%; top: 32%; width: 110px; height: 72px;">
+                <div class="tag">S1</div>
+              </div>
+              <div class="feed-object" style="left: 46%; top: 48%; width: 120px; height: 90px;">
+                <div class="tag">S2</div>
+              </div>
+              <div class="feed-object hazard" style="left: 68%; top: 52%; width: 150px; height: 120px;">
+                <div class="tag">FIRE</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="metrics-row">
+            <div class="metric">
+              <small>Battery</small>
+              <strong id="batteryValue">94%</strong>
+            </div>
+            <div class="metric">
+              <small>Heading</small>
+              <strong id="headingValue">045°</strong>
+            </div>
+            <div class="metric">
+              <small>Coverage</small>
+              <strong id="coverageValue">82%</strong>
+            </div>
+            <div class="metric">
+              <small>Signal</small>
+              <strong id="signalValue">97%</strong>
+            </div>
+          </section>
+        </main>
+
+        <aside class="right-panel">
+          <section class="panel">
+            <div class="panel-header">
+              <h3>SAR Intelligence</h3>
+            </div>
+            <div class="survivor-list" id="survivorList"></div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <h3>Mission Actions</h3>
+            </div>
+            <div class="box-actions">
+              <button class="button primary" id="generateGridBtn">Generate Grid</button>
+              <button class="button" id="sitrepBtn">Sitrep</button>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </div>
+
+    <script>
+      const telemetry = {
+        altitude: 25.0,
+        speed: 14.4,
+        battery: 94,
+        heading: 45,
+        signal: 97,
+        fps: 18.4,
+        active: 3,
+        unique: 5,
+        hazards: 2,
+        statusText: "ONLINE"
+      };
+
+      const survivors = [
+        { id: 1, status: 1, reason: "Clear of active hazards", confidence: 0.92, lat: "28.6139", lon: "77.2090" },
+        { id: 2, status: 2, reason: "Near obstacle corridor", confidence: 0.86, lat: "28.6141", lon: "77.2094" },
+        { id: 3, status: 4, reason: "Direct fire exposure", confidence: 0.97, lat: "28.6145", lon: "77.2098" }
+      ];
+
+      function statusClass(code) {
+        return `status-${code}`;
+      }
+
+      function renderSurvivors() {
+        const list = document.getElementById('survivorList');
+        list.innerHTML = survivors.map((s) => `
+          <div class="survivor-card">
+            <div class="survivor-head">
+              <strong>Survivor #${s.id}</strong>
+              <span class="pill ${statusClass(s.status)}">P${s.status}</span>
+            </div>
+            <p><strong>Threat:</strong> ${s.reason}</p>
+            <p><strong>Conf:</strong> ${(s.confidence * 100).toFixed(0)}%</p>
+            <p><strong>GPS:</strong> ${s.lat}, ${s.lon}</p>
+            <select data-id="${s.id}" aria-label="Survivor status">
+              <option value="1" ${s.status === 1 ? 'selected' : ''}>1 - Out of danger</option>
+              <option value="2" ${s.status === 2 ? 'selected' : ''}>2 - Safe but need help</option>
+              <option value="3" ${s.status === 3 ? 'selected' : ''}>3 - In hazard</option>
+              <option value="4" ${s.status === 4 ? 'selected' : ''}>4 - Most priority</option>
+            </select>
+          </div>
+        `).join('');
+
+        list.querySelectorAll('select').forEach((select) => {
+          select.addEventListener('change', (event) => {
+            const id = Number(event.target.dataset.id);
+            const newCode = Number(event.target.value);
+            const survivor = survivors.find((item) => item.id === id);
+            if (survivor) {
+              survivor.status = newCode;
+              renderSurvivors();
+            }
+          });
+        });
+      }
+
+      function updateTelemetryView() {
+        document.getElementById('altValue').textContent = `${telemetry.altitude.toFixed(1)} m`;
+        document.getElementById('speedValue').textContent = `${telemetry.speed.toFixed(1)} m/s`;
+        document.getElementById('batteryValue').textContent = `${telemetry.battery}%`;
+        document.getElementById('headingValue').textContent = `${String(telemetry.heading).padStart(3, '0')}°`;
+        document.getElementById('signalValue').textContent = `${telemetry.signal}%`;
+        document.getElementById('activeCount').textContent = String(telemetry.active).padStart(2, '0');
+        document.getElementById('uniqueCount').textContent = String(telemetry.unique).padStart(2, '0');
+        document.getElementById('hazardCount').textContent = String(telemetry.hazards).padStart(2, '0');
+        document.getElementById('fpsValue').textContent = telemetry.fps.toFixed(1);
+        document.getElementById('coverageValue').textContent = `${Math.min(100, 70 + telemetry.active * 6)}%`;
+        document.getElementById('linkStatus').textContent = telemetry.statusText;
+        document.getElementById('hudSurvivors').textContent = telemetry.active;
+        document.getElementById('hudPriority').textContent = 'P' + Math.max(...survivors.map((s) => s.status));
+        document.getElementById('camStatus').textContent = telemetry.statusText === 'ONLINE' ? 'CONNECTED' : 'DEGRADED';
+      }
+
+      function toggleArm() {
+        const btn = document.getElementById('armBtn');
+        const armed = btn.dataset.armed === 'true';
+        btn.dataset.armed = String(!armed);
+        btn.textContent = armed ? 'Arm Drone' : 'Disarm Drone';
+        telemetry.statusText = armed ? 'ONLINE' : 'ARMED';
+        updateTelemetryView();
+      }
+
+      function handleRTL() {
+        const dot = document.querySelector('.telemetry-pill .dot');
+        dot.classList.toggle('red');
+        telemetry.statusText = 'RTL';
+        updateTelemetryView();
+      }
+
+      function generateGrid() {
+        const random = Math.floor(Math.random() * 20) + 75;
+        telemetry.coverage = random;
+        document.getElementById('coverageValue').textContent = `${random}%`;
+        alert('Search grid generated for the current disaster zone.');
+      }
+
+      document.getElementById('armBtn').addEventListener('click', toggleArm);
+      document.getElementById('rtlBtn').addEventListener('click', handleRTL);
+      document.getElementById('generateGridBtn').addEventListener('click', generateGrid);
+      document.getElementById('sitrepBtn').addEventListener('click', () => {
+        alert('SITREP: 3 survivors in view, 1 critical hazard, mission coverage improving.');
+      });
+
+      renderSurvivors();
+      updateTelemetryView();
+
+      setInterval(() => {
+        telemetry.altitude = 22 + Math.random() * 8;
+        telemetry.speed = 10 + Math.random() * 12;
+        telemetry.battery = Math.max(65, telemetry.battery - 0.15);
+        telemetry.heading = (telemetry.heading + 2) % 360;
+        telemetry.fps = 15 + Math.random() * 12;
+        telemetry.active = 2 + Math.floor(Math.random() * 3);
+        telemetry.unique = 4 + Math.floor(Math.random() * 3);
+        telemetry.hazards = 1 + Math.floor(Math.random() * 3);
+        updateTelemetryView();
+      }, 1500);
+    </script>
+  </body>
+</html>

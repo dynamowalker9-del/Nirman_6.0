@@ -1,0 +1,6 @@
+{
+  "ws_host": "localhost",
+  "ws_port": 54754,
+  "command_ws_host": "localhost",
+  "command_ws_port": 54755
+}

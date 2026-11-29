@@ -1,0 +1,6 @@
+path: C:/Users/ADITYA/OneDrive/Desktop/SIH-HACKATHON-2026/ai/detection/dataset/aerial_data
+train: images/train
+val: images/val
+names:
+  0: person
+test: images/test

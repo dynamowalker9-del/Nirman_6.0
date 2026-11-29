@@ -1,2 +1,39 @@
-branchcreation.sh
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Model weights and Ultralytics artifacts
+*.pt
+*.onnx
+*.engine
+*.trt
+runs/
+weights/
+
+# Sample / downloaded media used for local smoke tests
+ai/detection/testdata/
+*.mp4
+
+# Secrets and local env
 .env
+.env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+branchcreation.sh
+node_modules/
+*.log
+*.pid
+DASHBOARD/server_output.txt
